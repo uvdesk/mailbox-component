@@ -9,6 +9,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Webkul\UVDesk\MailboxBundle\Services\MailboxService;
 use Webkul\UVDesk\MailboxBundle\Utils\MailboxConfiguration;
+use Webkul\UVDesk\CoreFrameworkBundle\Services\UserService;
 
 class MailboxChannelXHR extends AbstractController
 {
@@ -36,8 +37,15 @@ class MailboxChannelXHR extends AbstractController
         exit(0);
     }
     
-    public function loadMailboxesXHR(Request $request)
+    public function loadMailboxesXHR(Request $request, UserService $userService)
     {
+        if (! $userService->isAccessAuthorized('ROLE_ADMIN')) {
+            return new JsonResponse([
+                'alertClass'   => 'danger',
+                'alertMessage' => 'Access denied.',
+            ], 403);
+        }
+
         $mailboxConfiguration = $this->mailboxService->parseMailboxConfigurations();
         
         $collection = array_map(function ($mailbox) {
@@ -51,8 +59,15 @@ class MailboxChannelXHR extends AbstractController
         return new JsonResponse($collection ?? []);
     }
 
-    public function removeMailboxConfiguration($id, Request $request)
+    public function removeMailboxConfiguration($id, Request $request, UserService $userService)
     {
+        if (! $userService->isAccessAuthorized('ROLE_ADMIN')) {
+            return new JsonResponse([
+                'alertClass'   => 'danger',
+                'alertMessage' => 'Access denied.',
+            ], 403);
+        }
+
         $mailboxService = $this->mailboxService;
         $existingMailboxConfiguration = $mailboxService->parseMailboxConfigurations();
 
